@@ -155,23 +155,53 @@ function AttendanceTable({ studentId }) {
 }
 
 function FeesTable({ invoices }) {
+  const [paying, setPaying] = useState(null)
+
+  const payNow = async (invoiceId) => {
+    setPaying(invoiceId)
+    try {
+      const res = await api.post(`/payments/paystack/initialize/${invoiceId}`)
+      // Redirect to Paystack checkout (card / MTN MoMo / Telecel Cash / AT Money)
+      window.location.href = res.data.authorizationUrl
+    } catch (err) {
+      alert(err.response?.data?.message || 'Could not start payment. Please try again or contact the school.')
+      setPaying(null)
+    }
+  }
+
   return (
     <div className="card overflow-hidden">
       <table className="w-full">
-        <thead className="bg-black/3"><tr><th className="th">Term</th><th className="th">Due</th><th className="th">Paid</th><th className="th">Status</th></tr></thead>
+        <thead className="bg-black/3"><tr><th className="th">Term</th><th className="th">Due</th><th className="th">Paid</th><th className="th">Status</th><th className="th text-right">Action</th></tr></thead>
         <tbody>
           {invoices.length === 0 ? (
-            <tr><td className="td text-center py-6 text-ink/50" colSpan="4">No invoices</td></tr>
-          ) : invoices.map((inv) => (
-            <tr key={inv.id}>
-              <td className="td">{inv.term} {inv.academicYear}</td>
-              <td className="td font-semibold">₵{Number(inv.amountDue).toLocaleString()}</td>
-              <td className="td">₵{Number(inv.amountPaid).toLocaleString()}</td>
-              <td className="td"><span className={`badge ${inv.status === 'PAID' ? 'bg-leaf/20 text-leaf' : 'bg-rust/20 text-rust'}`}>{inv.status}</span></td>
-            </tr>
-          ))}
+            <tr><td className="td text-center py-6 text-ink/50" colSpan="5">No invoices</td></tr>
+          ) : invoices.map((inv) => {
+            const balance = Number(inv.amountDue) - Number(inv.amountPaid)
+            return (
+              <tr key={inv.id}>
+                <td className="td">{inv.term} {inv.academicYear}</td>
+                <td className="td font-semibold">₵{Number(inv.amountDue).toLocaleString()}</td>
+                <td className="td">₵{Number(inv.amountPaid).toLocaleString()}</td>
+                <td className="td"><span className={`badge ${inv.status === 'PAID' ? 'bg-leaf/20 text-leaf' : 'bg-rust/20 text-rust'}`}>{inv.status}</span></td>
+                <td className="td text-right">
+                  {balance > 0 ? (
+                    <button onClick={() => payNow(inv.id)} disabled={paying === inv.id}
+                      className="btn-primary !py-1.5 !px-3 text-xs">
+                      {paying === inv.id ? 'Redirecting...' : `Pay ₵${balance.toLocaleString()}`}
+                    </button>
+                  ) : (
+                    <span className="text-xs text-leaf font-semibold">Settled ✓</span>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
+      <p className="p-4 text-xs text-ink/50 border-t border-black/5">
+        Secure payment via Paystack — supports MTN Mobile Money, Telecel Cash, AT Money & bank cards.
+      </p>
     </div>
   )
 }

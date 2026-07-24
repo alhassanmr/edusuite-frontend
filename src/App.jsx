@@ -17,6 +17,7 @@ import NoticesPage from './pages/NoticesPage'
 import TimetablePage from './pages/TimetablePage'
 import SettingsPage from './pages/SettingsPage'
 import UsersPage from './pages/UsersPage'
+import PaymentCallbackPage from './pages/PaymentCallbackPage'
 
 // Role portals
 import ParentPortal from './pages/portal/ParentPortal'
@@ -58,6 +59,9 @@ export default function App() {
       {/* Public */}
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><SchoolRegistrationPage /></PublicRoute>} />
+
+      {/* Payment callback (any authenticated role) */}
+      <Route path="/payment/callback" element={<PaymentCallbackPage />} />
 
       {/* Role portals */}
       <Route path="/portal/parent" element={<RequireRole roles={['PARENT']}><ParentPortal /></RequireRole>} />
