@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Users, BookOpen, Calendar, DollarSign,
-  FileText, Bell, Settings, LogOut, Menu, X, GraduationCap
+  FileText, Bell, Settings, LogOut, Menu, X, GraduationCap, UserPlus
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -21,6 +21,7 @@ export default function Sidebar() {
     { path: '/exams', label: 'Exams & Results', icon: FileText },
     { path: '/notices', label: 'Notices', icon: Bell },
     { path: '/timetable', label: 'Timetable', icon: Calendar },
+    { path: '/users', label: 'Portal Users', icon: UserPlus },
     { path: '/settings', label: 'Settings', icon: Settings },
   ]
 
