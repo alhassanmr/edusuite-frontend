@@ -9,6 +9,7 @@ import SchoolRegistrationPage from './pages/SchoolRegistrationPage'
 import DashboardPage from './pages/DashboardPage'
 import StudentsPage from './pages/StudentsPage'
 import TeachersPage from './pages/TeachersPage'
+import ParentsPage from './pages/ParentsPage'
 import ClassesPage from './pages/ClassesPage'
 import AttendancePage from './pages/AttendancePage'
 import FeesPage from './pages/FeesPage'
@@ -72,6 +73,7 @@ export default function App() {
       <Route path="/dashboard" element={<RequireRole roles={['ADMIN']}><DashboardPage /></RequireRole>} />
       <Route path="/students" element={<RequireRole roles={['ADMIN']}><StudentsPage /></RequireRole>} />
       <Route path="/teachers" element={<RequireRole roles={['ADMIN']}><TeachersPage /></RequireRole>} />
+      <Route path="/parents" element={<RequireRole roles={['ADMIN']}><ParentsPage /></RequireRole>} />
       <Route path="/classes" element={<RequireRole roles={['ADMIN']}><ClassesPage /></RequireRole>} />
       <Route path="/attendance" element={<RequireRole roles={['ADMIN']}><AttendancePage /></RequireRole>} />
       <Route path="/fees" element={<RequireRole roles={['ADMIN']}><FeesPage /></RequireRole>} />

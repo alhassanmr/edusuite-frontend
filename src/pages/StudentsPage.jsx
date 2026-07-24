@@ -9,6 +9,8 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [editingId, setEditingId] = useState(null)
+  const [classes, setClasses] = useState([])
+  const [parents, setParents] = useState([])
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -18,7 +20,14 @@ export default function StudentsPage() {
     enrollmentDate: new Date().toISOString().split('T')[0],
     status: 'ACTIVE',
     address: '',
+    schoolClassId: '',
+    parentGuardianId: '',
   })
+
+  useEffect(() => {
+    api.get('/classes').then((r) => setClasses(r.data)).catch(() => {})
+    api.get('/parents').then((r) => setParents(r.data)).catch(() => {})
+  }, [])
 
   useEffect(() => {
     fetchStudents()
@@ -39,11 +48,18 @@ export default function StudentsPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const payload = {
+      ...formData,
+      schoolClass: formData.schoolClassId ? { id: Number(formData.schoolClassId) } : null,
+      parentGuardian: formData.parentGuardianId ? { id: Number(formData.parentGuardianId) } : null,
+    }
+    delete payload.schoolClassId
+    delete payload.parentGuardianId
     try {
       if (editingId) {
-        await api.put(`/students/${editingId}`, formData)
+        await api.put(`/students/${editingId}`, payload)
       } else {
-        await api.post('/students', formData)
+        await api.post('/students', payload)
       }
       setShowModal(false)
       setEditingId(null)
@@ -56,7 +72,11 @@ export default function StudentsPage() {
 
   const handleEdit = (student) => {
     setEditingId(student.id)
-    setFormData(student)
+    setFormData({
+      ...student,
+      schoolClassId: student.schoolClass?.id || '',
+      parentGuardianId: student.parentGuardian?.id || '',
+    })
     setShowModal(true)
   }
 
@@ -80,6 +100,8 @@ export default function StudentsPage() {
       enrollmentDate: new Date().toISOString().split('T')[0],
       status: 'ACTIVE',
       address: '',
+      schoolClassId: '',
+      parentGuardianId: '',
     })
   }
 
@@ -292,6 +314,32 @@ export default function StudentsPage() {
                       setFormData({ ...formData, address: e.target.value })
                     }
                   />
+                </div>
+                <div>
+                  <label className="label">Class</label>
+                  <select
+                    className="input"
+                    value={formData.schoolClassId}
+                    onChange={(e) => setFormData({ ...formData, schoolClassId: e.target.value })}
+                  >
+                    <option value="">No class assigned</option>
+                    {classes.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name} {c.section || ''}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label">Parent / Guardian</label>
+                  <select
+                    className="input"
+                    value={formData.parentGuardianId}
+                    onChange={(e) => setFormData({ ...formData, parentGuardianId: e.target.value })}
+                  >
+                    <option value="">No parent linked</option>
+                    {parents.map((p) => (
+                      <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.relationship || 'Guardian'})</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

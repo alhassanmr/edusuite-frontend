@@ -15,6 +15,7 @@ export default function Sidebar() {
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/students', label: 'Students', icon: Users },
     { path: '/teachers', label: 'Teachers', icon: GraduationCap },
+    { path: '/parents', label: 'Parents', icon: Users },
     { path: '/classes', label: 'Classes', icon: BookOpen },
     { path: '/attendance', label: 'Attendance', icon: Calendar },
     { path: '/fees', label: 'Fees & Billing', icon: DollarSign },
